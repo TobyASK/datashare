@@ -86,7 +86,10 @@ class AuthTest extends TestCase
     public function test_token_falsifie_est_refuse(): void
     {
         $token = $this->postJson('/api/auth/register', $this->compte)->json('token');
-        $falsifie = substr($token, 0, -1).(substr($token, -1) === 'A' ? 'B' : 'A');
+        // On change le premier caractère de la signature : le dernier porte des bits ignorés au décodage
+        [$entete, $contenu, $signature] = explode('.', $token);
+        $signature[0] = $signature[0] === 'A' ? 'B' : 'A';
+        $falsifie = $entete.'.'.$contenu.'.'.$signature;
 
         $this->getJson('/api/auth/me', ['Authorization' => 'Bearer '.$falsifie])
             ->assertUnauthorized();

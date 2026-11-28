@@ -1,6 +1,6 @@
-# DataShare, version 2
+# DataShare, version 3
 
-API Laravel avec une base PostgreSQL. Cette version ajoute l'inscription, la connexion et les routes protégées par un token JWT. Elle n'a pas encore d'envoi de fichier ni d'interface.
+API Laravel avec une base PostgreSQL. Cette version ajoute l'envoi de fichiers, l'historique, la suppression, le lien de partage et la purge des fichiers expirés. Elle n'a pas encore d'interface.
 
 ## Routes
 
@@ -10,20 +10,25 @@ API Laravel avec une base PostgreSQL. Cette version ajoute l'inscription, la con
 | POST /api/auth/register | public | 201 avec token et email, 409 si l'email existe, 422 si les données sont invalides |
 | POST /api/auth/login | public | 200 avec token et email, 401 si les identifiants sont faux |
 | GET /api/auth/me | token | 200 avec l'email, 401 sans token valide |
+| POST /api/files | token | 201 avec le fichier et son jeton de partage, 422 si le fichier est vide, interdit ou si la durée est hors limites |
+| GET /api/files | token | 200 avec les fichiers encore valides de l'utilisateur |
+| DELETE /api/files/{id} | token | 204, 404 si le fichier n'appartient pas à l'utilisateur |
+| GET /api/share/{token} | public | 200 avec nom, taille, type et expiration, 404, 410 si le lien a expiré |
+| GET /api/share/{token}/download | public | 200 avec le fichier, 404, 410 |
 
-Le token est renvoyé dans la réponse et posé dans un cookie `HttpOnly` nommé `datashare_token`. La route `/api/auth/me` accepte le token dans l'en-tête `Authorization: Bearer` ou dans ce cookie.
+L'envoi se fait en `multipart/form-data`, avec les champs `file` et `expirationDays` (1 à 7, 7 par défaut).
 
 ## Choix
 
-- Mots de passe hachés avec bcrypt (`Hash::make`).
-- Email enregistré en minuscules, sans espaces autour.
-- Token signé en HS256 avec `firebase/php-jwt`, valable 24 heures (`JWT_TTL_MINUTES`).
-- `JWT_SECRET` doit faire au moins 32 caractères, sinon l'API refuse de traiter les requêtes d'authentification.
-- Les erreurs de validation renvoient 422, la convention de Laravel.
+- Mots de passe hachés avec bcrypt. Token JWT signé en HS256, valable 24 heures, accepté dans l'en-tête `Authorization: Bearer` ou dans le cookie `HttpOnly` `datashare_token`.
+- Fichiers stockés dans `storage/app/uploads`, hors du dossier public, sous un nom UUID. Le nom d'origine ne sert qu'à l'affichage.
+- Extensions exécutables refusées (`exe`, `bat`, `ps1`, `sh`, `js`, `jar` et autres).
+- Jeton de partage de 32 octets aléatoires, soit 43 caractères.
+- Un fichier d'un autre utilisateur renvoie 404, pour ne pas révéler son existence.
 
 ## Installation
 
-Copier `.env.example` vers `.env`, puis renseigner `DB_PASSWORD` et `JWT_SECRET`. Ensuite, depuis le dossier du projet :
+Copier `.env.example` vers `.env`, puis renseigner `DB_PASSWORD` et `JWT_SECRET` (32 caractères au moins). Ensuite, depuis le dossier du projet :
 
 ```powershell
 composer install
@@ -32,7 +37,7 @@ docker compose up -d
 php artisan migrate
 ```
 
-Le fichier `.env` n'est pas versionné. Il contient le mot de passe de la base et la clé des tokens.
+La taille maximale d'un fichier est de 1 Go. PHP doit l'autoriser : mettre `upload_max_filesize` et `post_max_size` à `1G` dans `php.ini`.
 
 ## Lancer
 
@@ -40,7 +45,13 @@ Le fichier `.env` n'est pas versionné. Il contient le mot de passe de la base e
 php artisan serve
 ```
 
-L'API répond sur http://127.0.0.1:8000. Pour la vérifier, ouvrir http://127.0.0.1:8000/api/health.
+L'API répond sur http://127.0.0.1:8000.
+
+La commande `php artisan files:purge-expired` supprime les fichiers expirés. Elle est planifiée chaque jour à 3 h, à condition que le planificateur de Laravel tourne :
+
+```powershell
+php artisan schedule:work
+```
 
 ## Tests
 
@@ -48,4 +59,8 @@ L'API répond sur http://127.0.0.1:8000. Pour la vérifier, ouvrir http://127.0.
 php artisan test
 ```
 
-Les tests utilisent SQLite en mémoire, Docker n'est donc pas nécessaire. Ils couvrent la route de santé, l'inscription, la connexion et les accès refusés.
+24 tests, sur SQLite en mémoire. Ils couvrent l'authentification, l'envoi, les refus, l'historique, la suppression, le lien public, son expiration et la purge.
+
+## Limite
+
+L'envoi d'un fichier de 1 Go n'a pas été testé de bout en bout.

@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FileController;
+use App\Http\Controllers\ShareController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -14,3 +16,12 @@ Route::get('/health', function () {
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::get('/auth/me', [AuthController::class, 'me'])->middleware('jwt');
+
+Route::middleware('jwt')->group(function () {
+    Route::post('/files', [FileController::class, 'store']);
+    Route::get('/files', [FileController::class, 'index']);
+    Route::delete('/files/{id}', [FileController::class, 'destroy']);
+});
+
+Route::get('/share/{token}', [ShareController::class, 'info']);
+Route::get('/share/{token}/download', [ShareController::class, 'download']);

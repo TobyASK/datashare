@@ -30,6 +30,14 @@ return [
 
     'disks' => [
 
+        // Fichiers envoyés : hors du dossier public, jamais accessibles par une URL directe
+        'uploads' => [
+            'driver' => 'local',
+            'root' => storage_path('app/uploads'),
+            'throw' => true,
+            'visibility' => 'private',
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
