@@ -1,0 +1,17 @@
+# Base PostgreSQL pour le développement. Les identifiants viennent du fichier .env.
+# Lancer avec : docker compose up -d
+services:
+  db:
+    image: postgres:16
+    container_name: datashare-php-db
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
