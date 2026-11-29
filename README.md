@@ -9,10 +9,10 @@ L'API est écrite en PHP avec Laravel et stocke ses données dans PostgreSQL. L'
 | Adresse | Accès | Contenu |
 |---|---|---|
 | / | public | accueil et envoi d'un fichier |
-| /inscription | public | création de compte |
-| /connexion | public | connexion |
-| /fichiers | connecté | historique et suppression |
-| /s/{token} | public | informations et téléchargement d'un fichier partagé |
+| /register | public | création de compte |
+| /login | public | connexion |
+| /files | connecté | historique et suppression |
+| /share/{token} | public | informations et téléchargement d'un fichier partagé |
 
 ## Routes de l'API
 
@@ -40,6 +40,14 @@ L'envoi se fait en `multipart/form-data`, avec les champs `file` et `expirationD
 - Un fichier d'un autre utilisateur renvoie 404, pour ne pas révéler son existence.
 
 ## Installation
+
+Avec PHP, Composer, Node.js et Docker installés, le script d'installation crée le fichier `.env`, démarre PostgreSQL, installe les dépendances, applique les migrations et lance les tests de l'API :
+
+```powershell
+.\scripts\install.ps1
+```
+
+Pour installer à la main :
 
 Copier `.env.example` vers `.env`, puis renseigner `DB_PASSWORD` et `JWT_SECRET` (32 caractères au moins). Ensuite, depuis le dossier du projet :
 
@@ -88,8 +96,20 @@ Dans `frontend` :
 
 ```powershell
 npx ng test --watch=false --browsers=ChromeHeadless
+npx cypress run
 ```
+
+Les tests de bout en bout (`cypress run`) ont besoin que l'API et l'interface tournent.
+
+## Documents de suivi
+
+- [TESTING.md](TESTING.md) : ce qui est testé et les résultats.
+- [SECURITY.md](SECURITY.md) : audit des dépendances, mesures prises et limites.
+- [PERF.md](PERF.md) : mesure de l'envoi et du téléchargement avec k6.
+- [MAINTENANCE.md](MAINTENANCE.md) : mise à jour des dépendances et opérations courantes.
 
 ## Limite
 
 L'envoi d'un fichier de 1 Go n'a pas été testé de bout en bout.
+
+Les seuils de performance ne sont pas atteints avec `php artisan serve`, et aucune mesure n'a été faite derrière un vrai serveur web (voir PERF.md).
