@@ -28,7 +28,7 @@ L'API est écrite en PHP avec Laravel et stocke ses données dans PostgreSQL. L'
 | GET /api/share/{token} | public | 200 avec nom, taille, type et expiration, 404, 410 si le lien a expiré |
 | GET /api/share/{token}/download | public | 200 avec le fichier, 404, 410 |
 
-L'envoi se fait en `multipart/form-data`, avec les champs `file` et `expirationDays` (1 à 7, 7 par défaut).
+L'envoi se fait en `multipart/form-data`, avec les champs `file` et `expirationDays` (1 à 7, 7 par défaut). Le contrat complet est décrit dans [openapi.yaml](openapi.yaml).
 
 ## Choix
 
@@ -60,7 +60,9 @@ cd frontend
 npm install
 ```
 
-La taille maximale d'un fichier est de 1 Go. PHP doit l'autoriser : mettre `upload_max_filesize` et `post_max_size` à `1G` dans `php.ini`.
+La taille maximale d'un fichier est de 1 Go. PHP doit l'autoriser dans `php.ini` : `upload_max_filesize = 1G` et `post_max_size = 1100M`, car la requête est un peu plus grande que le fichier. Le script d'installation ne modifie pas `php.ini`.
+
+Il faut aussi l'extension `pdo_pgsql` de PHP, et `pdo_sqlite` pour les tests.
 
 ## Lancer
 
@@ -77,6 +79,23 @@ npm start
 ```
 
 Puis ouvrir http://localhost:4200. Le proxy Angular transmet les appels `/api` au port 8086.
+
+### Avec Nginx et PHP-FPM
+
+`php artisan serve` suffit pour développer, mais ne traite qu'une requête à la fois. Pour les gros fichiers et les performances, l'API peut être servie par Nginx et PHP-FPM dans Docker, à la place de `php artisan serve` et sur le même port. Après l'installation :
+
+```powershell
+docker compose --profile serveur up -d --build
+docker compose exec -u www-data api php artisan migrate --force
+```
+
+L'interface se lance comme avant. L'image reprend le dossier `vendor` du projet et doit être reconstruite après un changement de code. Les fichiers envoyés sont alors gardés dans un volume Docker : ne pas alterner entre les deux serveurs sur la même base, les fichiers de l'un ne sont pas visibles par l'autre. Pour arrêter :
+
+```powershell
+docker compose --profile serveur down
+```
+
+### Fichiers expirés
 
 La commande `php artisan files:purge-expired` supprime les fichiers expirés. Elle est planifiée chaque jour à 3 h, à condition que le planificateur de Laravel tourne :
 
@@ -103,13 +122,13 @@ Les tests de bout en bout (`cypress run`) ont besoin que l'API et l'interface to
 
 ## Documents de suivi
 
-- [TESTING.md](TESTING.md) : ce qui est testé et les résultats.
+- [TESTING.md](TESTING.md) : plan de tests, résultats et couverture.
 - [SECURITY.md](SECURITY.md) : audit des dépendances, mesures prises et limites.
-- [PERF.md](PERF.md) : mesure de l'envoi et du téléchargement avec k6.
+- [PERF.md](PERF.md) : test de charge, journaux et budget de l'interface.
 - [MAINTENANCE.md](MAINTENANCE.md) : mise à jour des dépendances et opérations courantes.
 
-## Limite
+## Limites
 
-L'envoi d'un fichier de 1 Go n'a pas été testé de bout en bout.
+Avec `php artisan serve`, les gros fichiers passent très lentement (82 s pour 100 Mo sur le poste de mesure), un envoi de 1 Go n'aboutit pas et les seuils de performance ne sont pas atteints. Utiliser Nginx et PHP-FPM dans ces cas (voir PERF.md).
 
-Les seuils de performance ne sont pas atteints avec `php artisan serve`, et aucune mesure n'a été faite derrière un vrai serveur web (voir PERF.md).
+La configuration Nginx est en HTTP, sur la machine locale seulement : elle n'est pas prête pour une mise en ligne.

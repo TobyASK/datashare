@@ -53,6 +53,15 @@ class FileTest extends TestCase
         $this->assertDatabaseCount('files', 0);
     }
 
+    public function test_executable_suivi_d_un_point_est_refuse(): void
+    {
+        $token = $this->connecte();
+
+        $this->envoie($token, 'virus.exe.')->assertStatus(422);
+        $this->envoie($token, 'virus.bat . .')->assertStatus(422);
+        $this->assertDatabaseCount('files', 0);
+    }
+
     public function test_duree_hors_de_1_a_7_jours_est_refusee(): void
     {
         $token = $this->connecte();

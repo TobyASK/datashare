@@ -1,0 +1,44 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:download}
+    ✗ 'p(95)<500' p(95)=1.46s
+
+    http_req_duration{name:upload}
+    ✗ 'p(95)<1000' p(95)=2.95s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 98      2.898325/s
+    checks_succeeded...: 100.00% 98 out of 98
+    checks_failed......: 0.00%   0 out of 98
+
+    ✓ envoi 201
+    ✓ téléchargement 200
+
+    HTTP
+    http_req_duration..............: avg=1.36s    min=253.6ms  med=1.11s    max=3.27s p(90)=2.54s    p(95)=2.8s 
+      { expected_response:true }...: avg=1.36s    min=253.6ms  med=1.11s    max=3.27s p(90)=2.54s    p(95)=2.8s 
+      { name:download }............: avg=590.99ms min=253.6ms  med=536.79ms max=1.63s p(90)=998.09ms p(95)=1.46s
+      { name:upload }..............: avg=2.15s    min=409.08ms med=2.22s    max=3.27s p(90)=2.81s    p(95)=2.95s
+    http_req_failed................: 0.00% 0 out of 99
+    http_reqs......................: 99    2.9279/s
+
+    EXECUTION
+    iteration_duration.............: avg=3.25s    min=2.37s    med=3.24s    max=4.48s p(90)=3.8s     p(95)=3.97s
+    iterations.....................: 49    1.449162/s
+    vus............................: 2     min=2       max=5
+    vus_max........................: 5     min=5       max=5
+
+    NETWORK
+    data_received..................: 51 MB 1.5 MB/s
+    data_sent......................: 51 MB 1.5 MB/s
+
+
+
+time="2026-11-29T16:04:53+01:00" level=error msg="thresholds on metrics 'http_req_duration{name:download}, http_req_duration{name:upload}' have been crossed"

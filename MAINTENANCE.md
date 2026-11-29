@@ -1,32 +1,50 @@
 # Maintenance
 
-## Rythme
+## Fréquence et risques
 
-Les audits (`composer audit` et `npm audit`) se lancent chaque mois, et dès qu'une alerte apparaît. Les dépendances PHP et Angular se mettent à jour chaque trimestre. Un passage à une version majeure de Laravel ou d'Angular se prévoit une fois par an, sur une branche dédiée.
+| Action | Fréquence | Risques à surveiller |
+|---|---|---|
+| `composer audit` et `npm audit` | chaque mois et à chaque alerte | faille connue laissée en place |
+| Mises à jour mineures et correctives | chaque trimestre | changement de comportement non annoncé |
+| Version majeure de Laravel ou d'Angular | une fois par an, sur une branche | configuration et API modifiées, extensions incompatibles |
+| Version de PHP, Node.js et PostgreSQL | avant la fin de leur support | migration des données PostgreSQL, extensions PHP à réinstaller |
 
 ## Procédure de mise à jour
 
-Créer une branche dédiée, puis lancer les deux audits.
-
-Mettre à jour une seule dépendance à la fois. Cela permet de savoir laquelle a cassé quelque chose.
-
-Lancer `php artisan test`, `npx ng test` et `npx cypress run`. Démarrer ensuite l'API et le front à la main et tester un envoi et un téléchargement.
-
-Fusionner seulement si tous les tests passent.
+1. Créer une branche dédiée et lancer les deux audits.
+2. Sauvegarder la base si PostgreSQL est concerné.
+3. Mettre à jour une dépendance à la fois, pour savoir laquelle casse quelque chose.
+4. Lancer `php artisan test`, `npx ng test`, `npx ng build` et `npx cypress run`.
+5. Envoyer et télécharger un fichier à la main.
+6. Fusionner seulement si tout passe. Sinon, revenir aux fichiers `composer.lock` et `package-lock.json` précédents.
 
 ## Points de vigilance
 
-Après une mise à jour de Laravel, vérifier `bootstrap/app.php` et le middleware `jwt`.
+| Dépendance | À vérifier après mise à jour |
+|---|---|
+| Laravel | `bootstrap/app.php`, les middlewares d'authentification et de journalisation |
+| firebase/php-jwt | le test du token falsifié |
+| Angular | les budgets de `angular.json` et l'intercepteur |
+| PostgreSQL | une version majeure ne relit pas le volume existant : exporter puis réimporter |
 
-Après une mise à jour de `firebase/php-jwt`, vérifier que le test du token falsifié passe encore dans AuthTest.
+## Corriger un défaut
 
-Le proxy Angular (`frontend/proxy.conf.json`) doit toujours pointer vers le port de l'API.
-
-Le `php.ini` doit accepter des fichiers de 1 Go, avec `upload_max_filesize` et `post_max_size`. Ce réglage a été fait à la main sur cette machine et n'est pas dans le dépôt.
+1. Reproduire le défaut, chercher l'appel dans `storage/logs/metrics.log` (statut, durée) puis l'erreur dans `storage/logs/laravel.log`.
+2. Écrire un test qui échoue.
+3. Corriger, puis relancer toutes les suites.
+4. Commiter avec un message `fix: ...` et mettre à jour le document concerné.
 
 ## Opérations courantes
 
-Réinitialiser la base de développement :
+Sauvegarder la base et les fichiers envoyés (les deux vont ensemble) :
+
+```powershell
+docker exec datashare-php-db pg_dump -U datashare -f /tmp/datashare.sql datashare
+docker cp datashare-php-db:/tmp/datashare.sql .
+Copy-Item -Recurse storage\app\uploads sauvegarde-uploads
+```
+
+Réinitialiser la base de développement (les données sont perdues) :
 
 ```powershell
 docker compose down -v
@@ -34,6 +52,27 @@ docker compose up -d
 php artisan migrate
 ```
 
-Purger les fichiers expirés à la main : `php artisan files:purge-expired`.
+Purger les fichiers expirés : `php artisan files:purge-expired`. La purge quotidienne demande que le planificateur tourne (`php artisan schedule:work`, ou une tâche planifiée appelant `php artisan schedule:run` chaque minute).
 
-Changer la clé JWT : modifier `JWT_SECRET` dans `.env`. Les tokens existants deviennent alors invalides.
+Changer la clé JWT : modifier `JWT_SECRET` dans `.env`. Les tokens existants deviennent invalides.
+
+Les journaux grossissent sans limite : les archiver ou les vider régulièrement.
+
+## Avec Nginx et PHP-FPM
+
+Les fichiers envoyés et les journaux sont dans des volumes Docker, et non dans le dossier `storage` du projet.
+
+Après un changement de code ou de dépendance, reconstruire l'image : `docker compose --profile serveur up -d --build`. Les images de base se mettent à jour avec `docker compose --profile serveur build --pull`.
+
+Purger les fichiers expirés (aucun planificateur n'est lancé dans cette configuration) :
+
+```powershell
+docker compose exec -u www-data api php artisan files:purge-expired
+```
+
+Sauvegarder les fichiers envoyés, ou lire le journal des appels :
+
+```powershell
+docker compose cp api:/var/www/storage/app/uploads sauvegarde-uploads
+docker compose exec api tail -n 20 storage/logs/metrics.log
+```

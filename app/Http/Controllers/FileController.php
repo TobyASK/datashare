@@ -100,7 +100,9 @@ class FileController extends Controller
     // Garde uniquement le nom du fichier, sans dossiers (ex. "../../etc/x" devient "x")
     private function cleanName(string $original): string
     {
-        $name = trim(basename(str_replace('\\', '/', $original)));
+        // Les points et espaces de fin sont retirés : sans cela "virus.exe." passe le filtre,
+        // et Windows l'enregistre ensuite sous le nom "virus.exe"
+        $name = rtrim(trim(basename(str_replace('\\', '/', $original))), ' .');
 
         if ($name === '') {
             return 'fichier';

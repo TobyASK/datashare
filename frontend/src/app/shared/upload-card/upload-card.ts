@@ -4,10 +4,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { errorMessage } from '../../core/api-errors';
 import { formatSize } from '../../core/format';
 import { FileItem, FileService } from '../../core/files/file.service';
-
-// Mêmes règles que le back-end : 1 Go maximum, pas d'exécutables
-const MAX_SIZE_BYTES = 1024 * 1024 * 1024;
-const FORBIDDEN_EXTENSIONS = ['exe', 'bat', 'cmd', 'com', 'scr', 'msi', 'ps1', 'sh', 'vbs', 'js', 'jar'];
+import { fileError } from '../../core/files/upload-rules';
 
 /** Durées proposées dans la liste « Expiration » de la maquette. */
 export const DURATIONS: { days: number; label: string; phrase: string }[] = [
@@ -73,14 +70,9 @@ export class UploadCard {
       return;
     }
 
-    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
-    if (FORBIDDEN_EXTENSIONS.includes(extension)) {
-      this.error.set('Ce type de fichier n’est pas autorisé (exécutable ou script).');
-      input.value = '';
-      return;
-    }
-    if (file.size > MAX_SIZE_BYTES) {
-      this.error.set('La taille des fichiers est limitée à 1 Go.');
+    const refus = fileError(file.name, file.size);
+    if (refus) {
+      this.error.set(refus);
       input.value = '';
       return;
     }

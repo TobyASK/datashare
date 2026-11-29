@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateJwt;
+use App\Http\Middleware\LogApiRequest;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['jwt' => AuthenticateJwt::class]);
+        $middleware->appendToGroup('api', LogApiRequest::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Erreurs toujours en JSON, y compris les erreurs de validation (422)

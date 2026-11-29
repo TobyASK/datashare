@@ -1,43 +1,39 @@
 # Sécurité
 
-## Dépendances
+## Analyse des dépendances (29/11/2026)
 
-`composer audit` ne remonte aucune vulnérabilité connue pour les paquets PHP.
+| Commande | Résultat |
+|---|---|
+| `composer audit` | aucune vulnérabilité connue |
+| `npm audit --omit=dev` (dans `frontend`) | 0 vulnérabilité dans les paquets livrés |
+| `npm audit` (dans `frontend`) | 16 vulnérabilités modérées |
 
-`npm audit` remonte 16 failles de gravité modérée. Elles viennent des outils de build d'Angular (@angular/cli), pas de l'application livrée. La correction proposée par npm consiste à revenir à une version majeure plus ancienne d'Angular. Je ne l'ai pas appliquée pour cette raison.
+Les 16 vulnérabilités concernent les outils de développement et de compilation, qui ne sont pas livrés au navigateur. La correction proposée par npm impose un changement de version majeure d'Angular. Elle n'est pas appliquée ; la décision est à revoir à chaque audit.
 
 ## Ce que fait l'application
 
-Les mots de passe sont hachés avec bcrypt et ne sont jamais stockés en clair.
+- Mots de passe hachés avec bcrypt.
+- Tokens JWT signés en HS256, valables 24 heures. La clé `JWT_SECRET` (32 caractères au moins) est lue dans `.env`. Un token falsifié, expiré ou mal formé est refusé.
+- Chaque requête sur un fichier filtre sur le propriétaire. Le fichier d'un autre renvoie 404, pour ne pas confirmer qu'il existe.
+- La connexion renvoie le même message que l'email existe ou non.
+- Les liens de partage contiennent 32 octets aléatoires, soit 43 caractères.
+- Les fichiers sont stockés sous un UUID, sur un disque hors du dossier public. Seul le nom de base du fichier d'origine est conservé.
+- Les extensions exécutables sont refusées par l'API et par le formulaire.
+- Le téléchargement est proposé en pièce jointe.
+- Les requêtes passent par Eloquent, avec des paramètres liés.
+- Le journal des appels (`metrics.log`) ne contient ni mot de passe, ni token, ni jeton de partage.
+- Le port PostgreSQL n'écoute que sur 127.0.0.1. Le fichier `.env` n'est pas versionné.
 
-Les tokens JWT sont signés en HS256. La clé `JWT_SECRET` fait au moins 32 caractères et se lit dans `.env`. Un token falsifié, expiré ou mal formé est refusé.
+## Faille trouvée et corrigée
 
-Chaque requête sur un fichier filtre sur le propriétaire. Un utilisateur qui demande le fichier d'un autre reçoit un 404, et non un 403, pour ne pas confirmer que le fichier existe.
-
-Les liens de partage contiennent 32 octets aléatoires encodés en base64 URL-safe, soit 43 caractères. Ils ne peuvent pas être devinés.
-
-Le fichier est stocké sous un UUID. Le nom d'origine ne sert qu'à l'affichage, et seul son nom de base est gardé, ce qui empêche la traversée de dossiers.
-
-Les extensions exécutables sont refusées, à la fois par l'API et par le formulaire Angular. Le refus côté Angular est un confort pour l'utilisateur. La vraie barrière est celle de l'API.
-
-Les fichiers sont stockés sur un disque privé, hors du dossier public : aucun fichier n'est accessible directement par URL.
-
-Les requêtes passent par Eloquent, qui utilise des requêtes paramétrées.
-
-La connexion renvoie le même message que l'email existe ou non, pour ne pas révéler les comptes présents.
-
-Le fichier `.env` contient la clé JWT et le mot de passe de la base. Il ne doit pas être versionné.
+Le filtre des extensions acceptait un nom terminé par un point, comme `virus.exe.`. Windows retire ce point à l'enregistrement : la personne qui téléchargeait pouvait obtenir un exécutable. Les points et espaces de fin sont désormais retirés avant le contrôle. Des tests couvrent ce cas côté API et côté interface.
 
 ## Limites connues
 
-Un token reste valide jusqu'à son expiration, soit 24 heures. Il n'existe pas de liste de révocation.
-
-Rien ne limite le nombre de tentatives de connexion. Un script peut donc essayer des mots de passe en boucle.
-
-Les fichiers ne sont pas analysés par un antivirus.
-
-Les en-têtes de sécurité HTTP (Content-Security-Policy, HSTS) ne sont pas configurés.
-
-Le token est gardé dans `localStorage`. Un script injecté dans la page pourrait le lire. Un cookie `HttpOnly` serait plus sûr, mais demande plus de travail sur l'API.
-
-`php artisan serve` est un serveur de développement. Il ne doit pas servir l'application en production.
+- Le filtre repose sur l'extension, pas sur le contenu : un exécutable renommé est accepté. Les fichiers ne sont pas analysés par un antivirus.
+- Le nombre de tentatives de connexion n'est pas limité.
+- Un token reste valable jusqu'à son expiration, même après la déconnexion.
+- Le token est gardé dans `localStorage` : un script injecté dans la page pourrait le lire.
+- Les en-têtes de sécurité HTTP (Content-Security-Policy, HSTS) ne sont pas configurés.
+- `APP_DEBUG=true` dans `.env.example` convient au développement seulement : à passer à `false` en production, avec HTTPS.
+- `php artisan serve` est un serveur de développement. La configuration Nginx fournie désactive le mode débogage, mais reste en HTTP, sur 127.0.0.1 seulement.

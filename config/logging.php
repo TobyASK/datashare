@@ -126,6 +126,14 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Une ligne JSON par appel à l'API (durée, tailles, statut)
+        'metrics' => [
+            'driver' => 'monolog',
+            'handler' => StreamHandler::class,
+            'handler_with' => ['stream' => storage_path('logs/metrics.log')],
+            'formatter' => Monolog\Formatter\JsonFormatter::class,
+        ],
+
         'null' => [
             'driver' => 'monolog',
             'handler' => NullHandler::class,

@@ -1,0 +1,161 @@
+openapi: 3.0.3
+info:
+  title: DataShare
+  version: "1.0"
+  description: API de partage de fichiers. Les erreurs renvoient un objet JSON avec un champ message.
+servers:
+  - url: http://localhost:8086/api
+components:
+  securitySchemes:
+    token:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Identifiants:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 255 }
+        password: { type: string, minLength: 8, maxLength: 72 }
+    Session:
+      type: object
+      properties:
+        token: { type: string }
+        email: { type: string }
+    Fichier:
+      type: object
+      properties:
+        id: { type: integer }
+        originalName: { type: string }
+        sizeBytes: { type: integer }
+        contentType: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        shareToken: { type: string, description: 43 caractères }
+    Partage:
+      type: object
+      properties:
+        originalName: { type: string }
+        sizeBytes: { type: integer }
+        contentType: { type: string, nullable: true }
+        expiresAt: { type: string, format: date-time }
+    Erreur:
+      type: object
+      properties:
+        message: { type: string }
+  parameters:
+    jeton:
+      name: token
+      in: path
+      required: true
+      schema: { type: string }
+  responses:
+    NonAuthentifie:
+      description: Token absent, falsifié ou expiré
+      content: { application/json: { schema: { $ref: "#/components/schemas/Erreur" } } }
+    Invalide:
+      description: Données invalides
+      content: { application/json: { schema: { $ref: "#/components/schemas/Erreur" } } }
+    LienInconnu:
+      description: Lien inconnu
+    LienExpire:
+      description: Lien expiré
+paths:
+  /health:
+    get:
+      summary: Contrôle de l'application et de la base
+      responses:
+        "200": { description: L'application et la base répondent }
+  /auth/register:
+    post:
+      summary: Créer un compte
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Identifiants" } } }
+      responses:
+        "201":
+          description: Compte créé
+          content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } }
+        "409": { description: Email déjà utilisé }
+        "422": { $ref: "#/components/responses/Invalide" }
+  /auth/login:
+    post:
+      summary: Se connecter
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Identifiants" } } }
+      responses:
+        "200":
+          description: Connexion réussie
+          content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } }
+        "401": { description: Email ou mot de passe incorrect }
+        "422": { $ref: "#/components/responses/Invalide" }
+  /auth/me:
+    get:
+      summary: Utilisateur connecté
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Email de l'utilisateur
+          content: { application/json: { schema: { type: object, properties: { email: { type: string } } } } }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+  /files:
+    get:
+      summary: Fichiers encore valides de l'utilisateur
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Liste, du plus récent au plus ancien
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Fichier" } } } }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+    post:
+      summary: Envoyer un fichier
+      security: [{ token: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary, description: "1 Go au maximum, non vide, exécutables refusés" }
+                expirationDays: { type: integer, minimum: 1, maximum: 7, default: 7 }
+      responses:
+        "201":
+          description: Fichier enregistré
+          content: { application/json: { schema: { $ref: "#/components/schemas/Fichier" } } }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+        "413": { description: Requête plus grande que post_max_size }
+        "422": { $ref: "#/components/responses/Invalide" }
+  /files/{id}:
+    delete:
+      summary: Supprimer un de ses fichiers
+      security: [{ token: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Supprimé }
+        "401": { $ref: "#/components/responses/NonAuthentifie" }
+        "404": { description: Fichier inconnu ou appartenant à un autre utilisateur }
+  /share/{token}:
+    get:
+      summary: Informations publiques d'un lien
+      parameters: [{ $ref: "#/components/parameters/jeton" }]
+      responses:
+        "200":
+          description: Informations du fichier
+          content: { application/json: { schema: { $ref: "#/components/schemas/Partage" } } }
+        "404": { $ref: "#/components/responses/LienInconnu" }
+        "410": { $ref: "#/components/responses/LienExpire" }
+  /share/{token}/download:
+    get:
+      summary: Télécharger le fichier
+      parameters: [{ $ref: "#/components/parameters/jeton" }]
+      responses:
+        "200":
+          description: Contenu en pièce jointe
+          content: { application/octet-stream: { schema: { type: string, format: binary } } }
+        "404": { $ref: "#/components/responses/LienInconnu" }
+        "410": { $ref: "#/components/responses/LienExpire" }
