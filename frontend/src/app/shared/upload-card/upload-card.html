@@ -1,0 +1,51 @@
+<section class="card upload-card" aria-labelledby="upload-title">
+  <h2 id="upload-title">Ajouter un fichier</h2>
+
+  @if (error(); as text) {
+    <p class="alert alert-error" role="alert">{{ text }}</p>
+  }
+
+  @if (sent(); as file) {
+    <div class="file-row">
+      <span class="file-name">{{ file.name }}</span>
+    </div>
+    <p class="confirmation">Félicitations, ton fichier sera conservé chez nous pendant {{ file.phrase }} !</p>
+    <div class="link-row">
+      <label class="visually-hidden" for="last-link">Lien de téléchargement</label>
+      <input id="last-link" type="text" readonly [value]="file.link">
+      <button type="button" class="secondary" (click)="copyLink(file.link)">Copier le lien</button>
+    </div>
+    <p class="center"><button type="button" class="secondary" (click)="sendAnother()">Envoyer un autre fichier</button></p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="upload()">
+      <input #fileInput id="file" type="file" class="visually-hidden" (change)="onFileChange($event)" [disabled]="uploading()">
+
+      @if (selectedName(); as name) {
+        <div class="file-row">
+          <span class="file-name">{{ name }}</span>
+          <span class="muted">{{ selectedSize() }}</span>
+          <button type="button" class="secondary small" (click)="choose()">Changer</button>
+        </div>
+      } @else {
+        <div class="center">
+          <button type="button" class="secondary" (click)="choose()">Choisir un fichier (1 Go maximum)</button>
+        </div>
+      }
+
+      <div class="form-field">
+        <label for="duration">Expiration</label>
+        <select id="duration" formControlName="expirationDays">
+          @for (item of durations; track item.days) {
+            <option [ngValue]="item.days">{{ item.label }}</option>
+          }
+        </select>
+      </div>
+
+      <p class="center">
+        <button type="submit" class="secondary" [disabled]="!selectedName() || uploading()">
+          {{ uploading() ? 'Envoi en cours…' : 'Téléverser' }}
+        </button>
+      </p>
+    </form>
+  }
+</section>

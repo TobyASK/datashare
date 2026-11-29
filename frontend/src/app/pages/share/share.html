@@ -1,0 +1,23 @@
+<main class="page">
+  <section class="card" style="max-width: 520px; margin: 0 auto;">
+    <h1>Téléchargement</h1>
+
+    @if (loading()) {
+      <p class="muted">Chargement…</p>
+    } @else if (error(); as message) {
+      <p class="alert alert-error" role="alert">{{ message }}</p>
+      <p class="muted"><a routerLink="/login">Se connecter</a> pour gérer vos propres fichiers.</p>
+    } @else if (info(); as file) {
+      <dl>
+        <dt class="muted">Nom du fichier</dt>
+        <dd><strong>{{ file.originalName }}</strong></dd>
+        <dt class="muted">Taille</dt>
+        <dd>{{ formatSize(file.sizeBytes) }}</dd>
+        <dt class="muted">Disponible jusqu'au</dt>
+        <dd>{{ formatDate(file.expiresAt) }}</dd>
+      </dl>
+
+      <a class="button" [href]="downloadHref()" [attr.download]="file.originalName">Télécharger le fichier</a>
+    }
+  </section>
+</main>

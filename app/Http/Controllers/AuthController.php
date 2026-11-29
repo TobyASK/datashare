@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
-// Inscription (US03), connexion (US04) et vérification du token.
+// Inscription (US03), connexion (US04) et vérification du token. Réponses en JSON.
 class AuthController extends Controller
 {
     public function __construct(private JwtService $jwt)
@@ -33,7 +33,7 @@ class AuthController extends Controller
             'password' => Hash::make($data['password']),
         ]);
 
-        return $this->authResponse($user->email, 201);
+        return response()->json(['token' => $this->jwt->generate($user->email), 'email' => $user->email], 201);
     }
 
     public function login(Request $request): JsonResponse
@@ -50,22 +50,12 @@ class AuthController extends Controller
             return response()->json(['message' => 'Email ou mot de passe incorrect'], 401);
         }
 
-        return $this->authResponse($user->email, 200);
+        return response()->json(['token' => $this->jwt->generate($user->email), 'email' => $user->email]);
     }
 
     public function me(Request $request): JsonResponse
     {
         return response()->json(['email' => $request->attributes->get('auth_email')]);
-    }
-
-    private function authResponse(string $email, int $status): JsonResponse
-    {
-        $token = $this->jwt->generate($email);
-
-        return response()
-            ->json(['token' => $token, 'email' => $email], $status)
-            // Cookie HttpOnly : le script de la page ne peut pas le lire
-            ->cookie('datashare_token', $token, 60 * 24, '/', null, false, true, false, 'Lax');
     }
 
     private function normalize(string $email): string

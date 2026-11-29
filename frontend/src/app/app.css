@@ -1,0 +1,40 @@
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 32px;
+}
+
+.brand {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+nav a { color: var(--ink); text-decoration: none; font-weight: 500; }
+
+/* Bouton « Se connecter » : pastille sombre en haut à droite */
+nav a.pill {
+  background: var(--ink);
+  color: #fff;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.copyright {
+  text-align: center;
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 16px;
+}

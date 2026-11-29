@@ -1,0 +1,36 @@
+<main class="page">
+  <section class="card" style="max-width: 420px; margin: 0 auto;">
+    <h1>Créer un compte</h1>
+
+    @if (error(); as message) {
+      <p class="alert alert-error" role="alert">{{ message }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-field">
+        <label for="email">Adresse email</label>
+        <input id="email" type="email" formControlName="email" autocomplete="email"
+               [attr.aria-invalid]="invalid('email')" aria-describedby="email-error">
+        @if (invalid('email')) {
+          <span id="email-error" class="field-error">Saisissez une adresse email valide.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="password">Mot de passe (8 caractères minimum)</label>
+        <input id="password" type="password" formControlName="password" autocomplete="new-password"
+               [attr.aria-invalid]="invalid('password')" aria-describedby="password-help password-error">
+        <span id="password-help" class="muted">Au moins 8 caractères.</span>
+        @if (invalid('password')) {
+          <span id="password-error" class="field-error">Le mot de passe doit contenir entre 8 et 72 caractères.</span>
+        }
+      </div>
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Création en cours…' : 'Créer mon compte' }}
+      </button>
+    </form>
+
+    <p class="muted">Déjà inscrit ? <a routerLink="/login">Se connecter</a></p>
+  </section>
+</main>

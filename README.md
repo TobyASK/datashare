@@ -1,8 +1,20 @@
-# DataShare, version 3
+# DataShare
 
-API Laravel avec une base PostgreSQL. Cette version ajoute l'envoi de fichiers, l'historique, la suppression, le lien de partage et la purge des fichiers expirés. Elle n'a pas encore d'interface.
+Application de partage de fichiers : un utilisateur connecté envoie un fichier et obtient un lien de téléchargement valable de 1 à 7 jours. La personne qui reçoit le lien n'a pas besoin de compte.
 
-## Routes
+L'API est écrite en PHP avec Laravel et stocke ses données dans PostgreSQL. L'interface, dans `frontend/`, est écrite en Angular. Les deux échangent du JSON.
+
+## Écrans
+
+| Adresse | Accès | Contenu |
+|---|---|---|
+| / | public | accueil et envoi d'un fichier |
+| /inscription | public | création de compte |
+| /connexion | public | connexion |
+| /fichiers | connecté | historique et suppression |
+| /s/{token} | public | informations et téléchargement d'un fichier partagé |
+
+## Routes de l'API
 
 | Méthode et route | Accès | Réponse |
 |---|---|---|
@@ -20,7 +32,8 @@ L'envoi se fait en `multipart/form-data`, avec les champs `file` et `expirationD
 
 ## Choix
 
-- Mots de passe hachés avec bcrypt. Token JWT signé en HS256, valable 24 heures, accepté dans l'en-tête `Authorization: Bearer` ou dans le cookie `HttpOnly` `datashare_token`.
+- Mots de passe hachés avec bcrypt.
+- Token JWT signé en HS256, valable 24 heures, lu uniquement dans l'en-tête `Authorization: Bearer`. L'interface le garde dans le navigateur et l'ajoute à chaque requête.
 - Fichiers stockés dans `storage/app/uploads`, hors du dossier public, sous un nom UUID. Le nom d'origine ne sert qu'à l'affichage.
 - Extensions exécutables refusées (`exe`, `bat`, `ps1`, `sh`, `js`, `jar` et autres).
 - Jeton de partage de 32 octets aléatoires, soit 43 caractères.
@@ -35,17 +48,27 @@ composer install
 php artisan key:generate
 docker compose up -d
 php artisan migrate
+cd frontend
+npm install
 ```
 
 La taille maximale d'un fichier est de 1 Go. PHP doit l'autoriser : mettre `upload_max_filesize` et `post_max_size` à `1G` dans `php.ini`.
 
 ## Lancer
 
+Dans un premier terminal, à la racine du projet :
+
 ```powershell
-php artisan serve
+php artisan serve --port=8086
 ```
 
-L'API répond sur http://127.0.0.1:8000.
+Dans un second terminal, dans `frontend` :
+
+```powershell
+npm start
+```
+
+Puis ouvrir http://localhost:4200. Le proxy Angular transmet les appels `/api` au port 8086.
 
 La commande `php artisan files:purge-expired` supprime les fichiers expirés. Elle est planifiée chaque jour à 3 h, à condition que le planificateur de Laravel tourne :
 
@@ -55,11 +78,17 @@ php artisan schedule:work
 
 ## Tests
 
+À la racine du projet, sur SQLite en mémoire :
+
 ```powershell
 php artisan test
 ```
 
-24 tests, sur SQLite en mémoire. Ils couvrent l'authentification, l'envoi, les refus, l'historique, la suppression, le lien public, son expiration et la purge.
+Dans `frontend` :
+
+```powershell
+npx ng test --watch=false --browsers=ChromeHeadless
+```
 
 ## Limite
 

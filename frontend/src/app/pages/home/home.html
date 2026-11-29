@@ -1,0 +1,20 @@
+<main class="page home">
+  <header class="hero">
+    <h1 class="hero-brand">DataShare</h1>
+    <p class="tagline">« Nous gardons vos fichiers en toute sécurité »</p>
+  </header>
+
+  @if (auth.isLoggedIn()) {
+    <app-upload-card />
+  } @else {
+    <section class="welcome">
+      <h2>Tu veux partager un fichier ?</h2>
+      <a class="round-button" routerLink="/login" aria-label="Se connecter pour envoyer un fichier">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+        </svg>
+      </a>
+      <p class="muted center">Connecte-toi pour envoyer un fichier et obtenir son lien.</p>
+    </section>
+  }
+</main>

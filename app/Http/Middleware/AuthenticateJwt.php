@@ -7,7 +7,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-// Vérifie le token JWT envoyé dans "Authorization: Bearer" ou dans le cookie datashare_token.
+// Vérifie le token JWT envoyé dans l'en-tête "Authorization: Bearer <token>".
 class AuthenticateJwt
 {
     public function __construct(private JwtService $jwt)
@@ -16,7 +16,7 @@ class AuthenticateJwt
 
     public function handle(Request $request, Closure $next): Response
     {
-        $token = $request->bearerToken() ?? $request->cookie('datashare_token');
+        $token = $request->bearerToken();
         $email = $token !== null ? $this->jwt->validate($token) : null;
 
         if ($email === null) {

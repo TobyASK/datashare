@@ -1,0 +1,16 @@
+<header class="topbar">
+  <a routerLink="/" class="brand">DataShare</a>
+  <nav aria-label="Navigation principale">
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/files">Mes fichiers</a>
+      <span class="muted">{{ auth.email() }}</span>
+      <button type="button" class="secondary" (click)="logout()">Se déconnecter</button>
+    } @else {
+      <a routerLink="/login" class="pill">Se connecter</a>
+    }
+  </nav>
+</header>
+
+<router-outlet />
+
+<footer class="copyright">Copyright DataShare© 2025</footer>

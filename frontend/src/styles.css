@@ -1,0 +1,174 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap');
+
+/* Charte DataShare : dégradé pêche vers corail, cartes blanches, boutons sombres ou contour */
+:root {
+  --ink: #141414;
+  --muted: #5b5b5b;
+  --accent: #e0605f;
+  --accent-dark: #c44d4c;
+  --peach: #ffb38a;
+  --card: #ffffff;
+  --border: #e6d3cc;
+  --danger: #c62828;
+  font-family: 'DM Sans', Arial, sans-serif;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #ffb38a 0%, #ec7c75 55%, #e0605f 100%);
+  background-attachment: fixed;
+}
+
+h1 { font-size: 2rem; margin: 0 0 16px; font-weight: 700; }
+h2 { font-size: 1.25rem; margin: 0 0 14px; font-weight: 700; text-align: center; }
+
+.page {
+  width: 100%;
+  max-width: 880px;
+  margin: 24px auto 32px;
+  padding: 0 16px;
+  flex: 1;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+  box-shadow: 0 12px 30px rgba(120, 40, 30, 0.18);
+}
+
+.form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-field label { font-weight: 500; font-size: 0.95rem; }
+
+input, select {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, label:focus-within {
+  outline: 3px solid #ffd2c2;
+  outline-offset: 2px;
+}
+
+/* Champ de fichier masqué : on l'ouvre avec un bouton */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.field-error { color: var(--danger); font-size: 0.9rem; }
+
+.alert { padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 0.95rem; }
+.alert-error { background: #fdecea; color: var(--danger); }
+.alert-success { background: #e9f7ee; color: #1b5e20; }
+
+button, .button {
+  font: inherit;
+  display: inline-block;
+  padding: 10px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 500;
+}
+button:hover:not(:disabled), .button:hover { background: #333; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Bouton en contour, comme « Téléverser » et « Copier le lien » sur la maquette */
+button.secondary, button.outline {
+  background: #fff;
+  color: var(--accent-dark);
+  border-color: var(--accent);
+}
+button.secondary:hover:not(:disabled), button.outline:hover:not(:disabled) { background: #fff3ef; }
+
+button.danger { background: var(--danger); border-color: var(--danger); }
+button.danger:hover:not(:disabled) { background: #a31d1d; }
+
+/* Bouton rond à icône, comme sur l'accueil de la maquette */
+.round-button {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  box-shadow: 0 0 0 14px rgba(255, 255, 255, 0.25);
+}
+.round-button svg { width: 42px; height: 42px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--border); }
+th { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+
+.muted { color: var(--muted); font-size: 0.9rem; }
+
+a { color: var(--accent-dark); }
+
+@media (max-width: 640px) {
+  h1 { font-size: 1.6rem; }
+  .card { padding: 20px; }
+  table, thead, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+  td { border: none; padding: 4px 0; }
+}
+
+/* Composants partagés : accueil, carte d'envoi, liste des fichiers */
+.center { text-align: center; }
+
+.home .hero { text-align: center; margin: 24px 0 8px; }
+.hero-brand { font-size: 3.4rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+.tagline { font-style: italic; font-size: 1.1rem; margin: 6px 0 0; }
+
+.welcome { text-align: center; margin: 56px 0; }
+.welcome h2 { font-size: 1.6rem; font-weight: 400; margin-bottom: 28px; }
+.welcome .muted { color: #fff; margin-top: 18px; }
+
+.upload-card { max-width: 480px; margin-left: auto; margin-right: auto; }
+.upload-card h2 { margin-bottom: 20px; }
+
+.file-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+
+.confirmation { text-align: center; font-size: 0.95rem; margin: 16px 0; }
+
+.link-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.link-row input { flex: 1; min-width: 180px; background: #fdf3f0; color: var(--accent-dark); }
+
+button.small { padding: 6px 12px; font-size: 0.85rem; }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Liste libellé / valeur de la page de téléchargement */
+dl { margin: 0 0 20px; }
+dt { margin-top: 12px; }
+dd { margin: 2px 0 0; }

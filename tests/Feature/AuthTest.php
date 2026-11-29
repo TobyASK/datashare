@@ -16,8 +16,7 @@ class AuthTest extends TestCase
     {
         $this->postJson('/api/auth/register', $this->compte)
             ->assertCreated()
-            ->assertJsonStructure(['token', 'email'])
-            ->assertCookie('datashare_token');
+            ->assertJsonStructure(['token', 'email']);
 
         $this->assertDatabaseHas('users', ['email' => 'alice@example.com']);
     }

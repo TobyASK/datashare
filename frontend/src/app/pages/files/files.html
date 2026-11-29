@@ -1,0 +1,50 @@
+<main class="page">
+  <app-upload-card (uploaded)="load()" />
+
+  @if (message(); as text) {
+    <p class="alert alert-success" role="status">{{ text }}</p>
+  }
+  @if (error(); as text) {
+    <p class="alert alert-error" role="alert">{{ text }}</p>
+  }
+
+  <section class="card" aria-labelledby="history-title">
+    <h2 id="history-title">Mes fichiers</h2>
+
+    @if (loading()) {
+      <p class="muted center">Chargement…</p>
+    } @else if (files().length === 0) {
+      <p class="muted center">Aucun fichier valide pour le moment.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Nom</th>
+            <th scope="col">Taille</th>
+            <th scope="col">Envoyé le</th>
+            <th scope="col">Expire le</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (file of files(); track file.id) {
+            <tr>
+              <td>{{ file.originalName }}</td>
+              <td>{{ formatSize(file.sizeBytes) }}</td>
+              <td>{{ formatDate(file.createdAt) }}</td>
+              <td>{{ formatDate(file.expiresAt) }}</td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="secondary" (click)="copyLink(file)"
+                          [attr.aria-label]="'Copier le lien de ' + file.originalName">Copier le lien</button>
+                  <button type="button" class="danger" (click)="remove(file)"
+                          [attr.aria-label]="'Supprimer ' + file.originalName">Supprimer</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</main>
