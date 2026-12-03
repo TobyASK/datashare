@@ -11,6 +11,8 @@
       <dl>
         <dt class="muted">Nom du fichier</dt>
         <dd><strong>{{ file.originalName }}</strong></dd>
+        <dt class="muted">Type</dt>
+        <dd>{{ file.contentType || 'Inconnu' }}</dd>
         <dt class="muted">Taille</dt>
         <dd>{{ formatSize(file.sizeBytes) }}</dd>
         <dt class="muted">Disponible jusqu'au</dt>

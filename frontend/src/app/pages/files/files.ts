@@ -17,6 +17,7 @@ export class FilesPage implements OnInit {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly message = signal<string | null>(null);
+  protected readonly showExpired = signal(false);
 
   protected readonly formatSize = formatSize;
   protected readonly formatDate = formatDate;
@@ -27,7 +28,7 @@ export class FilesPage implements OnInit {
 
   protected load(): void {
     this.loading.set(true);
-    this.fileService.list().subscribe({
+    this.fileService.list(this.showExpired()).subscribe({
       next: (items) => {
         this.files.set(items);
         this.loading.set(false);
@@ -37,6 +38,11 @@ export class FilesPage implements OnInit {
         this.error.set(errorMessage(err));
       }
     });
+  }
+
+  protected toggleExpired(event: Event): void {
+    this.showExpired.set((event.target as HTMLInputElement).checked);
+    this.load();
   }
 
   protected copyLink(file: FileItem): void {

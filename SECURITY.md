@@ -21,7 +21,7 @@ Les 16 vulnérabilités concernent les outils de développement et de compilatio
 - Les extensions exécutables sont refusées par l'API et par le formulaire.
 - Le téléchargement est proposé en pièce jointe.
 - Les requêtes passent par Eloquent, avec des paramètres liés.
-- Le journal des appels (`metrics.log`) ne contient ni mot de passe, ni token, ni jeton de partage.
+- Le journal des appels (`metrics.log`) ne contient ni mot de passe, ni token, ni jeton de partage. Ce n'est pas le cas du journal d'accès de Nginx (voir les limites).
 - Le port PostgreSQL n'écoute que sur 127.0.0.1. Le fichier `.env` n'est pas versionné.
 
 ## Faille trouvée et corrigée
@@ -36,4 +36,5 @@ Le filtre des extensions acceptait un nom terminé par un point, comme `virus.ex
 - Le token est gardé dans `localStorage` : un script injecté dans la page pourrait le lire.
 - Les en-têtes de sécurité HTTP (Content-Security-Policy, HSTS) ne sont pas configurés.
 - `APP_DEBUG=true` dans `.env.example` convient au développement seulement : à passer à `false` en production, avec HTTPS.
+- Le journal d'accès de Nginx enregistre l'adresse des liens, donc leur jeton : à masquer avant toute mise en ligne.
 - `php artisan serve` est un serveur de développement. La configuration Nginx fournie désactive le mode débogage, mais reste en HTTP, sur 127.0.0.1 seulement.

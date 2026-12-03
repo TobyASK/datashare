@@ -75,6 +75,24 @@ class FileTest extends TestCase
             ->assertUnauthorized();
     }
 
+    public function test_historique_indique_l_etat_et_montre_les_expires_a_la_demande(): void
+    {
+        $token = $this->connecte();
+        $this->envoie($token, 'ancien.txt');
+        $this->envoie($token, 'recent.txt');
+        StoredFile::where('original_name', 'ancien.txt')->update(['expires_at' => now()->subDay()]);
+        $entetes = ['Authorization' => 'Bearer '.$token];
+
+        $this->getJson('/api/files', $entetes)
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.originalName', 'recent.txt')
+            ->assertJsonPath('0.expired', false);
+
+        $this->getJson('/api/files?expired=1', $entetes)
+            ->assertJsonCount(2)
+            ->assertJsonFragment(['originalName' => 'ancien.txt', 'expired' => true]);
+    }
+
     public function test_historique_ne_montre_que_les_fichiers_de_l_utilisateur(): void
     {
         $alice = $this->connecte('alice@example.com');

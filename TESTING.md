@@ -9,7 +9,7 @@
 | Routes protégées | intégration, unitaire front | 401 sans token ou avec un token falsifié ; les pages privées renvoient à la connexion |
 | Envoi (US01) | intégration, unitaire front, bout en bout | 201 et lien ; exécutable, fichier vide ou durée hors de 1 à 7 jours refusés |
 | Téléchargement (US02) | intégration, unitaire front, bout en bout | contenu proposé en pièce jointe ; 404 si le lien est inconnu, 410 s'il est expiré |
-| Historique (US05) | intégration, unitaire front | seuls les fichiers valides de l'utilisateur apparaissent |
+| Historique (US05) | intégration, unitaire front | seuls les fichiers de l'utilisateur apparaissent, avec l'état du lien ; les expirés sur demande |
 | Suppression (US06) | intégration, unitaire front | confirmation demandée ; 404 sur le fichier d'un autre ; le lien ne répond plus |
 | Expiration (US10) | intégration | la commande de purge efface le fichier et sa ligne en base |
 | Journalisation | intégration | une ligne par appel, sans le jeton du lien |
@@ -30,8 +30,8 @@ La couverture de l'API demande l'extension PHP PCOV (ou Xdebug). Les tests Cypre
 
 | Suite | Résultat |
 |---|---|
-| API (PHPUnit) | 25 tests réussis, 53 assertions |
-| Interface (Karma et Jasmine) | 40 tests réussis |
+| API (PHPUnit) | 26 tests réussis, 59 assertions |
+| Interface (Karma et Jasmine) | 41 tests réussis |
 | Bout en bout (Cypress) | 3 scénarios réussis |
 
 ## Couverture
@@ -40,8 +40,16 @@ Seuil demandé : 70 %.
 
 | Partie | Lignes | Branches | Fonctions |
 |---|---|---|---|
-| API | 97,8 % | non mesuré | non mesuré |
-| Interface | 93,9 % | 78 % | 93 % |
+| API | 97,9 % | non mesuré | 88 % |
+| Interface | 94 % | 79 % | 93 % |
+
+Rapport de couverture de l'API :
+
+![Couverture de l'API](captures/couverture-api.png)
+
+Rapport de couverture de l'interface :
+
+![Couverture de l'interface](captures/couverture-interface.png)
 
 Détail de l'API :
 

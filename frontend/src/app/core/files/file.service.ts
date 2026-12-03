@@ -10,6 +10,7 @@ export interface FileItem {
   contentType: string | null;
   createdAt: string;
   expiresAt: string;
+  expired: boolean;
   shareToken: string;
 }
 
@@ -25,8 +26,8 @@ export interface ShareInfo {
 export class FileService {
   private readonly http = inject(HttpClient);
 
-  list(): Observable<FileItem[]> {
-    return this.http.get<FileItem[]>('/api/files');
+  list(includeExpired = false): Observable<FileItem[]> {
+    return this.http.get<FileItem[]>(includeExpired ? '/api/files?expired=1' : '/api/files');
   }
 
   upload(file: File, expirationDays: number): Observable<FileItem> {

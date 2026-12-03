@@ -52,8 +52,9 @@ class FileController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        // Par défaut seuls les fichiers valides sont renvoyés ; ?expired=1 ajoute les expirés pas encore purgés
         $files = StoredFile::where('owner_id', $this->owner($request)->id)
-            ->where('expires_at', '>', now())
+            ->when(! $request->boolean('expired'), fn ($query) => $query->where('expires_at', '>', now()))
             ->orderByDesc('created_at')
             ->get()
             ->map(fn (StoredFile $file) => self::present($file))
@@ -88,6 +89,7 @@ class FileController extends Controller
             'contentType' => $file->content_type,
             'createdAt' => $file->created_at->toIso8601String(),
             'expiresAt' => $file->expires_at->toIso8601String(),
+            'expired' => $file->isExpired(),
             'shareToken' => $file->share_token,
         ];
     }

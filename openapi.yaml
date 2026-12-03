@@ -32,6 +32,7 @@ components:
         contentType: { type: string, nullable: true }
         createdAt: { type: string, format: date-time }
         expiresAt: { type: string, format: date-time }
+        expired: { type: boolean, description: Le lien a expiré }
         shareToken: { type: string, description: 43 caractères }
     Partage:
       type: object
@@ -102,8 +103,10 @@ paths:
         "401": { $ref: "#/components/responses/NonAuthentifie" }
   /files:
     get:
-      summary: Fichiers encore valides de l'utilisateur
+      summary: Fichiers de l'utilisateur, valides par défaut
       security: [{ token: [] }]
+      parameters:
+        - { name: expired, in: query, required: false, description: "1 pour ajouter les fichiers expirés pas encore purgés", schema: { type: integer, enum: [0, 1] } }
       responses:
         "200":
           description: Liste, du plus récent au plus ancien

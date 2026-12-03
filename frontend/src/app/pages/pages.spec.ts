@@ -17,6 +17,7 @@ const fichier = {
   contentType: 'application/pdf',
   createdAt: '2026-11-27T10:00:00+00:00',
   expiresAt: '2026-12-04T10:00:00+00:00',
+  expired: false,
   shareToken: 'abc'
 };
 
@@ -103,6 +104,18 @@ describe('Pages', () => {
       expect(ouvrir().element.textContent).toContain('rapport.pdf');
     });
 
+    it('affiche l’état du lien et recharge avec les fichiers expirés', () => {
+      const { fixture, element } = ouvrir();
+      expect(element.textContent).toContain('Valide');
+
+      element.querySelector<HTMLInputElement>('input.checkbox')!.click();
+      http.expectOne('/api/files?expired=1').flush([{ ...fichier, expired: true }]);
+      fixture.detectChanges();
+
+      expect(element.querySelector('tbody')!.textContent).toContain('Expiré');
+      expect(element.querySelector('[aria-label^="Copier"]')).toBeNull();
+    });
+
     it('ne supprime rien sans confirmation', () => {
       const { element } = ouvrir();
       spyOn(window, 'confirm').and.returnValue(false);
@@ -161,6 +174,7 @@ describe('Pages', () => {
       fixture.detectChanges();
 
       expect(element.textContent).toContain('rapport.pdf');
+      expect(element.textContent).toContain('application/pdf');
       expect(element.querySelector('a.button')?.getAttribute('href')).toBe('/api/share/abc/download');
     });
 

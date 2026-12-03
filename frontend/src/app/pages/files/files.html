@@ -11,40 +11,53 @@
   <section class="card" aria-labelledby="history-title">
     <h2 id="history-title">Mes fichiers</h2>
 
+    <p>
+      <label>
+        <input type="checkbox" class="checkbox" [checked]="showExpired()" (change)="toggleExpired($event)">
+        Afficher les fichiers expirés
+      </label>
+    </p>
+
     @if (loading()) {
       <p class="muted center">Chargement…</p>
     } @else if (files().length === 0) {
-      <p class="muted center">Aucun fichier valide pour le moment.</p>
+      <p class="muted center">{{ showExpired() ? 'Aucun fichier pour le moment.' : 'Aucun fichier valide pour le moment.' }}</p>
     } @else {
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Nom</th>
-            <th scope="col">Taille</th>
-            <th scope="col">Envoyé le</th>
-            <th scope="col">Expire le</th>
-            <th scope="col"><span class="visually-hidden">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (file of files(); track file.id) {
+      <div class="table-scroll">
+        <table>
+          <thead>
             <tr>
-              <td>{{ file.originalName }}</td>
-              <td>{{ formatSize(file.sizeBytes) }}</td>
-              <td>{{ formatDate(file.createdAt) }}</td>
-              <td>{{ formatDate(file.expiresAt) }}</td>
-              <td>
-                <div class="actions">
-                  <button type="button" class="secondary" (click)="copyLink(file)"
-                          [attr.aria-label]="'Copier le lien de ' + file.originalName">Copier le lien</button>
-                  <button type="button" class="danger" (click)="remove(file)"
-                          [attr.aria-label]="'Supprimer ' + file.originalName">Supprimer</button>
-                </div>
-              </td>
+              <th scope="col">Nom</th>
+              <th scope="col">Taille</th>
+              <th scope="col">Envoyé le</th>
+              <th scope="col">Expire le</th>
+              <th scope="col">État du lien</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (file of files(); track file.id) {
+              <tr>
+                <td>{{ file.originalName }}</td>
+                <td>{{ formatSize(file.sizeBytes) }}</td>
+                <td>{{ formatDate(file.createdAt) }}</td>
+                <td>{{ formatDate(file.expiresAt) }}</td>
+                <td>{{ file.expired ? 'Expiré' : 'Valide' }}</td>
+                <td>
+                  <div class="actions">
+                    @if (!file.expired) {
+                      <button type="button" class="secondary" (click)="copyLink(file)"
+                              [attr.aria-label]="'Copier le lien de ' + file.originalName">Copier le lien</button>
+                    }
+                    <button type="button" class="danger" (click)="remove(file)"
+                            [attr.aria-label]="'Supprimer ' + file.originalName">Supprimer</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     }
   </section>
 </main>

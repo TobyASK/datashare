@@ -11,7 +11,7 @@ L'API est écrite en PHP avec Laravel et stocke ses données dans PostgreSQL. L'
 | / | public | accueil et envoi d'un fichier |
 | /register | public | création de compte |
 | /login | public | connexion |
-| /files | connecté | historique et suppression |
+| /files | connecté | historique avec l'état des liens, suppression |
 | /share/{token} | public | informations et téléchargement d'un fichier partagé |
 
 ## Routes de l'API
@@ -23,7 +23,7 @@ L'API est écrite en PHP avec Laravel et stocke ses données dans PostgreSQL. L'
 | POST /api/auth/login | public | 200 avec token et email, 401 si les identifiants sont faux |
 | GET /api/auth/me | token | 200 avec l'email, 401 sans token valide |
 | POST /api/files | token | 201 avec le fichier et son jeton de partage, 422 si le fichier est vide, interdit ou si la durée est hors limites |
-| GET /api/files | token | 200 avec les fichiers encore valides de l'utilisateur |
+| GET /api/files | token | 200 avec les fichiers encore valides de l'utilisateur ; `?expired=1` ajoute les expirés pas encore purgés |
 | DELETE /api/files/{id} | token | 204, 404 si le fichier n'appartient pas à l'utilisateur |
 | GET /api/share/{token} | public | 200 avec nom, taille, type et expiration, 404, 410 si le lien a expiré |
 | GET /api/share/{token}/download | public | 200 avec le fichier, 404, 410 |
@@ -66,7 +66,15 @@ Il faut aussi l'extension `pdo_pgsql` de PHP, et `pdo_sqlite` pour les tests.
 
 ## Lancer
 
-Dans un premier terminal, à la racine du projet :
+Lancement rapide, après l'installation :
+
+```powershell
+.\scripts\start.ps1
+```
+
+Le script démarre PostgreSQL, applique les migrations, ouvre l'API et l'interface dans deux fenêtres PowerShell, puis le navigateur sur http://localhost:4200.
+
+Ou à la main. Dans un premier terminal, à la racine du projet :
 
 ```powershell
 php artisan serve --port=8086
